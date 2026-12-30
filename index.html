@@ -6,16 +6,16 @@
 <meta name="theme-color" content="#f7f7f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="KAIMONO">
+<meta name="apple-mobile-web-app-title" content="買い物">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>KAIMONO.</title>
+<title>買い物</title>
 <style>
 :root{--bg:#f7f7f2;--paper:#fff;--ink:#202820;--muted:#81877f;--green:#28634e;--green2:#e8f0eb;--line:#e8eae4;--shadow:0 8px 28px rgba(29,48,36,.06)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
 .app{max-width:560px;margin:auto;min-height:100dvh;padding:env(safe-area-inset-top) 18px calc(28px + env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;justify-content:space-between;padding:22px 2px 20px}
-.brand{font-size:25px;font-weight:800;letter-spacing:-1.1px}.brand span{color:var(--green)}.sub{font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:.04em}
+.brand{font-size:25px;font-weight:800;letter-spacing:-1.1px}
 .round{border:1px solid var(--line);background:#fff;border-radius:50%;width:42px;height:42px;font-size:18px;color:var(--green)}
 h1{font-size:22px;margin:8px 0 4px;letter-spacing:-.5px}.hint{font-size:12px;color:var(--muted)}
 .store-wrap{display:flex;gap:9px;overflow-x:auto;padding:15px 0 18px;scrollbar-width:none}.store-wrap::-webkit-scrollbar{display:none}
@@ -32,7 +32,7 @@ input:focus{border-color:#8eae9b;box-shadow:0 0 0 3px #e8f0eb}
 .items{display:flex;flex-direction:column}.item{display:flex;align-items:center;gap:11px;padding:13px 1px;border-bottom:1px solid #f0f1ec}.item:last-child{border-bottom:0}
 .check{appearance:none;width:21px;height:21px;border:1.5px solid #cbd2c9;border-radius:7px;margin:0;flex:0 0 auto;display:grid;place-items:center;background:white}
 .check:checked{background:var(--green);border-color:var(--green)}.check:checked:after{content:"✓";color:white;font-size:14px;font-weight:800}
-.item-main{flex:1;min-width:0}.item-name{font-size:14px;font-weight:600}.item-qty{font-size:11px;color:var(--muted);margin-top:3px}.item.done .item-name{text-decoration:line-through;color:#a0a69f}
+.item-main{flex:1;min-width:0}.item-name{font-size:14px;font-weight:600}.item-qty{font-size:11px;color:var(--muted);margin-top:3px}.item-date{font-size:10px;color:var(--muted);margin-top:3px}.item.done .item-name{text-decoration:line-through;color:#a0a69f}
 .del{border:0;background:transparent;color:#a2aaa1;font-size:17px;padding:7px}
 .empty{text-align:center;padding:34px 8px;color:var(--muted);font-size:13px}.empty b{display:block;color:#667267;font-size:25px;margin-bottom:8px;font-weight:400}
 .footer-actions{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.textbtn{border:0;background:none;color:var(--muted);font-size:11px;padding:8px 0}.textbtn.danger{color:#a36d66}
@@ -44,7 +44,7 @@ input:focus{border-color:#8eae9b;box-shadow:0 0 0 3px #e8f0eb}
 </head>
 <body>
 <div class="app">
-<header><div><div class="brand">KAI<span>MONO</span>.</div><div class="sub">買い忘れを、なくそう。</div></div><button class="round" id="settings" aria-label="設定">＋</button></header>
+<header><div><div class="brand">買い物</div></div><button class="round" id="settings" aria-label="お店を追加・編集">＋</button></header>
 <h1 id="storeTitle">スーパー</h1><div class="hint" id="summary">買うものを追加しよう</div>
 <nav class="store-wrap" id="stores"></nav>
 <main class="panel">
@@ -55,17 +55,17 @@ input:focus{border-color:#8eae9b;box-shadow:0 0 0 3px #e8f0eb}
  <div class="items" id="items"></div>
  <div class="footer-actions"><button class="textbtn" id="toggleDone">購入済みを隠す</button><button class="textbtn danger" id="clearDone">購入済みを削除</button></div>
 </main>
-<button class="manage" id="manageStores">＋ お店を追加・編集</button>
 <div class="bottom-note">データはこのiPhoneのブラウザ内に保存されます</div>
 </div>
 <div class="modal" id="modal"><div class="sheet"><h2 id="modalTitle">お店を追加</h2><input id="storeInput" placeholder="お店の名前" maxlength="24"><div class="sheetrow"><button class="secondary" id="cancelModal">キャンセル</button><button class="primary" id="saveStore">追加する</button></div><div id="storeManageList" style="margin-top:14px"></div></div></div>
 <script>
 const KEY='kaimono-v1';
-const defaults={stores:['スーパー','ドラッグストア','コンビニ','ホームセンター'],items:[],active:'スーパー',hideDone:false};
+const defaults={stores:['スーパー','ドラッグストア','コンビニ','ホームセンター'],items:[],history:[],active:'スーパー',hideDone:false};
 let data;
 try{data={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){data={...defaults};}
 if(!Array.isArray(data.stores)||!data.stores.length)data.stores=defaults.stores;
 if(!Array.isArray(data.items))data.items=[];
+if(!Array.isArray(data.history))data.history=[];
 if(!data.stores.includes(data.active))data.active=data.stores[0];
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render();}
@@ -78,21 +78,21 @@ function render(){
  $('progressText').textContent=`${done} / ${list.length} 完了`;
  $('progressBar').style.width=(list.length?done/list.length*100:0)+'%';
  const shown=list.filter(x=>!data.hideDone||!x.done);
- $('items').innerHTML=shown.length?shown.map(x=>`<div class="item ${x.done?'done':''}"><input class="check" type="checkbox" data-check="${x.id}" ${x.done?'checked':''}><div class="item-main"><div class="item-name">${esc(x.name)}</div>${x.qty?`<div class="item-qty">${esc(x.qty)}</div>`:''}</div><button class="del" data-del="${x.id}" aria-label="削除">×</button></div>`).join(''):`<div class="empty"><b>✓</b>${list.length?'表示する商品はありません':'買うものはまだありません'}</div>`;
+ $('items').innerHTML=shown.length?shown.map(x=>`<div class="item ${x.done?'done':''}"><input class="check" type="checkbox" data-check="${x.id}" ${x.done?'checked':''}><div class="item-main"><div class="item-name">${esc(x.name)}</div>${x.qty?`<div class="item-qty">${esc(x.qty)}</div>`:''}${x.done&&x.purchasedAt?`<div class="item-date">購入日：${esc(x.purchasedAt.replaceAll('-','/'))}</div>`:''}</div><button class="del" data-del="${x.id}" aria-label="削除">×</button></div>`).join(''):`<div class="empty"><b>✓</b>${list.length?'表示する商品はありません':'買うものはまだありません'}</div>`;
  $('toggleDone').textContent=data.hideDone?'購入済みを表示':'購入済みを隠す';
  $('clearDone').style.visibility=done?'visible':'hidden';
 }
 function addItem(){let name=$('itemInput').value.trim();if(!name)return;data.items.push({id:Date.now()+Math.random(),store:data.active,name,qty:$('qtyInput').value.trim(),done:false});$('itemInput').value='';$('qtyInput').value='';save();$('itemInput').focus();}
 $('addBtn').onclick=addItem;$('itemInput').addEventListener('keydown',e=>{if(e.key==='Enter')addItem();});
 $('stores').onclick=e=>{let b=e.target.closest('[data-store]');if(b){data.active=b.dataset.store;save();}};
-$('items').onchange=e=>{let id=e.target.dataset.check;if(id){let item=data.items.find(x=>String(x.id)===id);if(item){item.done=e.target.checked;save();}}};
+$('items').onchange=e=>{let id=e.target.dataset.check;if(id){let item=data.items.find(x=>String(x.id)===id);if(item){if(e.target.checked){const today=new Date().toLocaleDateString('sv-SE');item.done=true;item.purchasedAt=today;data.history.push({id:Date.now()+Math.random(),name:item.name,qty:item.qty||'',store:item.store,purchasedAt:today});}else{item.done=false;item.purchasedAt=null;}save();}}};
 $('items').onclick=e=>{let id=e.target.closest('[data-del]')?.dataset.del;if(id){data.items=data.items.filter(x=>String(x.id)!==id);save();}};
 $('toggleDone').onclick=()=>{data.hideDone=!data.hideDone;save();};
 $('clearDone').onclick=()=>{if(confirm('このお店の購入済み商品を削除しますか？')){data.items=data.items.filter(x=>x.store!==data.active||!x.done);save();}};
 const modal=$('modal');
 function openModal(){modal.classList.add('open');$('storeInput').value='';renderStoreManager();$('storeInput').focus();}
 function closeModal(){modal.classList.remove('open');}
-$('settings').onclick=openModal;$('manageStores').onclick=openModal;$('cancelModal').onclick=closeModal;
+$('settings').onclick=openModal;$('cancelModal').onclick=closeModal;
 modal.onclick=e=>{if(e.target===modal)closeModal();};
 function renderStoreManager(){
  $('storeManageList').innerHTML='<div style="font-size:11px;color:#858d84;margin-bottom:7px">登録済みのお店（×で削除）</div>'+data.stores.map(s=>`<div style="display:flex;justify-content:space-between;padding:8px 2px;border-top:1px solid #eee;font-size:13px">${esc(s)}<button data-rmstore="${esc(s)}" style="border:0;background:none;color:#a36d66">削除</button></div>`).join('');

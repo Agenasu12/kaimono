@@ -1,6 +1,6 @@
 {
-  "name": "KAIMONO. 買いものリスト",
-  "short_name": "KAIMONO",
+  "name": "買い物",
+  "short_name": "買い物",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f7f7f2",
